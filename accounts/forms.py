@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django import forms
 from accounts.models import Profile
 
@@ -9,6 +9,23 @@ class CustomUserCreationForm(UserCreationForm):
     class Meta(UserCreationForm.Meta):
         model = UserModel
         fields = ('email', 'username', 'is_school')
+
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if UserModel.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+
+class AdminUserCreationForm(CustomUserCreationForm):
+    class Meta(CustomUserCreationForm.Meta):
+        fields = ('email', 'username', 'is_school', 'is_staff', 'is_active')
+
+
+class CustomUserChangeForm(UserChangeForm):
+    class Meta:
+        model = UserModel
+        fields = '__all__'
 
 
 class ProfileBaseForm(forms.ModelForm):

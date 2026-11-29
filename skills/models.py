@@ -1,9 +1,8 @@
 from django.conf import settings
 from django.core.validators import MinLengthValidator
 from django.db import models
-from django.utils.text import slugify
 
-from common.models import SkillCategory, SkillDifficulty, TimeStampModel
+from common.models import SkillCategory, SkillDifficulty, TimeStampModel, build_slug
 
 class Skill(TimeStampModel):
     user = models.ForeignKey(
@@ -69,5 +68,6 @@ class Skill(TimeStampModel):
 
 
     def save(self, *args, **kwargs) -> None:
-        self.slug = slugify(f"{self.name}-{self.pk}")
+        if not self.slug:
+            self.slug = build_slug(self.name)
         super().save(*args, **kwargs)

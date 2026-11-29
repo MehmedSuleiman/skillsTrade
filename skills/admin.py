@@ -16,8 +16,7 @@ class SkillAdmin(ModelAdmin):
     )
     list_filter = ("category", "difficulty", "is_active", "created_at")
     search_fields = ("name", "description", "slug")
-    prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("related_skills",)
-    readonly_fields = ("views", "created_at", "updated_at")
+    readonly_fields = ("slug", "views", "created_at", "updated_at")
     list_editable = ("is_active",)
     list_per_page = 25

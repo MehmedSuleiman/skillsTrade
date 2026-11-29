@@ -1,8 +1,7 @@
 from django.core.validators import MinLengthValidator
 from django.db import models
-from django.utils.text import slugify
 
-from common.models import TimeStampModel
+from common.models import TimeStampModel, build_slug
 
 class Lesson(TimeStampModel):
     profile = models.ForeignKey(
@@ -61,7 +60,8 @@ class Lesson(TimeStampModel):
         return self.title
 
     def save(self, *args, **kwargs) -> None:
-        self.slug = slugify(f"{self.title}-{self.pk}")
+        if not self.slug:
+            self.slug = build_slug(self.title)
 
         super().save(*args, **kwargs)
 

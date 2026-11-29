@@ -1,6 +1,13 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.text import slugify
+from uuid import uuid4
 
+#Logic for slug using uuid4, done with AL help
+def build_slug(value: str, max_length: int = 50) -> str:
+    suffix = uuid4().hex[:12]
+    prefix = slugify(value)[:max_length - len(suffix) - 1].strip('-')
+    return f'{prefix or "item"}-{suffix}'
 
 
 class SkillCategory(models.TextChoices):

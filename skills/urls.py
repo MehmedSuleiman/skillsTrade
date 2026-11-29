@@ -1,10 +1,11 @@
 from django.urls import path
-from django.views.generic import detail
 
 from skills import views
 
 app_name='skills'
 urlpatterns = [
+    path('', views.SkillsListCreateAPIView.as_view(), name='APIListCreateSkills'),
+    path('<int:pk>/', views.SkillRetrieveUpdateDestroyAPIView.as_view(), name='APIRetrieveUpdateDestroySkill'),
     path("detail/<slug:slug>", views.SkillDetail.as_view(), name='detail'),
     path("create-skill/", views.SkillCreate.as_view(), name="create-skill"),
     path("edit-skill/<slug:slug>/", views.SkillUpdate.as_view(), name="update-skill"),
