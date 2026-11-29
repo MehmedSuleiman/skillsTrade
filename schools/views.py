@@ -2,12 +2,15 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
 from django.db.models import Q, F
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, CreateView, UpdateView, DeleteView, ListView, FormView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
+from rest_framework.permissions import IsAuthenticated
+from .serializers import SchoolSerializer, CourseSerializer
 
 from common.forms import SearchForm
-from schools.forms import SchoolCreatingForm, SchoolUpdateForm, CourseCreatingForm, CourseUpdateForm
+from schools.forms import SchoolUpdateForm, CourseCreatingForm, CourseUpdateForm
 from schools.models import School, Course
 
 
@@ -46,25 +49,6 @@ class SchoolDetailView(DetailView):
         obj = super().get_object(queryset)
         School.objects.filter(pk=obj.pk).update(views=F('views') + 1)
         return obj
-
-class SchoolCreate(LoginRequiredMixin, CreateView):
-    model = School
-    form_class = SchoolCreatingForm
-    template_name = 'schools/school_create.html'
-
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            school = School.objects.filter(user=request.user).first()
-            if school:
-                return redirect('schools:update_school', slug=school.slug)
-        return super().dispatch(request, *args, **kwargs)
-
-    def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
-
-    def get_success_url(self):
-        return reverse('schools:detail', kwargs={'slug': self.object.slug})
 
 class SchoolUpdate(LoginRequiredMixin, UpdateView):
     model = School
@@ -186,4 +170,42 @@ class CourseDelete(LoginRequiredMixin, DeleteView):
 
     def get_success_url(self):
         return reverse('schools:detail', kwargs={'slug': self.object.school.slug})
+
+
+class SchoolListCreateAPIView(ListAPIView):
+    queryset = School.objects.select_related('user').prefetch_related('skills')
+    serializer_class = SchoolSerializer
+    filterset_fields = ['name']
+    search_fields = ['name', 'description']
+    ordering_fields = ['views', 'name']
+
+class SchoolRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = School.objects.select_related('user').prefetch_related('skills')
+    serializer_class = SchoolSerializer
+
+    def get_queryset(self):
+        return School.objects.select_related('user').prefetch_related('skills').filter(user=self.request.user)
+
+
+class CourseListCreateAPIView(ListCreateAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Course.objects.select_related('school').prefetch_related('skills')
+    serializer_class = CourseSerializer
+    filterset_fields = ['title', 'school']
+    search_fields = ['title', 'description']
+    ordering_fields = ['views', 'title']
+
+    def perform_create(self, serializer):
+        school = get_object_or_404(School, user=self.request.user)
+        serializer.save(school=school)
+
+class CourseRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Course.objects.select_related('school').prefetch_related('skills')
+    serializer_class = CourseSerializer
+
+    def get_queryset(self):
+        return Course.objects.select_related('school').prefetch_related('skills').filter(school__user=self.request.user)
+
 

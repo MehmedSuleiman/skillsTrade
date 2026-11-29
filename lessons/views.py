@@ -3,9 +3,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q, F
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, FormView, CreateView, DetailView, UpdateView, DeleteView
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.permissions import IsAuthenticated
+
 from common.forms import SearchForm
 from .models import Lesson
 from .forms import LessonCreateForm, LessonUpdateForm
+from .serializers import LessonSerializer
 
 
 class LessonsListView(ListView, FormView):
@@ -48,14 +53,14 @@ class LessonCreate(LoginRequiredMixin, CreateView):
     model = Lesson
     form_class = LessonCreateForm
     template_name = 'lessons/lesson_create.html'
-    success_url = reverse_lazy('accounts:profile-detail')
-
     def form_valid(self, form):
         form.instance.profile = self.request.user.profile
         response = super().form_valid(form)
-        self.object.save()
         messages.success(self.request, "Lesson successfully created")
         return response
+
+    def get_success_url(self):
+        return reverse('accounts:profile-detail', kwargs={'slug': self.object.profile.slug})
 
 class LessonUpdate(LoginRequiredMixin, UpdateView):
     model = Lesson
@@ -72,6 +77,30 @@ class LessonDelete(LoginRequiredMixin, DeleteView):
     model = Lesson
     template_name = 'lessons/delete_lesson.html'
     success_url = reverse_lazy('common:home')
+
+    def get_queryset(self):
+        return super().get_queryset().filter(profile__user=self.request.user)
+
+
+class LessonListCreateAPIView(ListCreateAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Lesson.objects.select_related('profile__user').prefetch_related('skills')
+    serializer_class = LessonSerializer
+    filterset_fields = ['title', 'duration_weeks']
+    search_fields = ['title', 'description', 'skills__name']
+    ordering_fields = ['created_at', 'duration_weeks', 'title']
+
+    def perform_create(self, serializer):
+        profile = getattr(self.request.user, 'profile', None)
+        if profile is None:
+            raise ValidationError({'profile': 'Create a profile before posting a lesson.'})
+        serializer.save(profile=profile)
+
+
+class LessonRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Lesson.objects.select_related('profile__user').prefetch_related('skills')
+    serializer_class = LessonSerializer
 
     def get_queryset(self):
         return super().get_queryset().filter(profile__user=self.request.user)

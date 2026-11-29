@@ -3,6 +3,22 @@ from .models import Lesson
 
 
 class LessonBasicForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['skills'].queryset = self.fields['skills'].queryset.order_by('name')
+
+    def clean_title(self):
+        title = self.cleaned_data['title'].strip()
+        if len(title) < 2:
+            raise forms.ValidationError('Lesson titles must contain at least 2 non-space characters.')
+        return title
+
+    def clean_description(self):
+        description = self.cleaned_data['description'].strip()
+        if len(description) < 20:
+            raise forms.ValidationError('Please add more detail (at least 20 non-space characters).')
+        return description
+
     class Meta:
         model = Lesson
         exclude = ('id', 'created_at', 'updated_at', 'profile', 'slug', 'views')
@@ -60,21 +76,6 @@ class LessonBasicForm(forms.ModelForm):
         'skills': forms.SelectMultiple(attrs={'size': 6}),
         }
 
-        def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
-            self.fields['skills'].queryset = self.fields['skills'].queryset.order_by('name')
-
-        def clean_title(self):
-            title = self.cleaned_data['title'].strip()
-            if len(title) < 2:
-                raise forms.ValidationError('Lesson titles must contain at least 2 non-space characters.')
-            return title
-
-        def clean_description(self):
-            description = self.cleaned_data['description'].strip()
-            if len(description) < 20:
-                raise forms.ValidationError('Please add more detail (at least 20 non-space characters).')
-            return description
 
 class LessonCreateForm(LessonBasicForm):
     ...

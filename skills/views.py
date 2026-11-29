@@ -6,6 +6,10 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, UpdateView, DeleteView, DetailView
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
+from rest_framework.permissions import IsAuthenticated
+
+from .serializers import SkillsSerializer
 
 from common.forms import SearchForm
 from common.models import SkillCategory
@@ -75,7 +79,7 @@ class SkillDetail(DetailView):
     template_name = 'skills/skill_detail.html'
 
     def get_queryset(self):
-        return super().get_queryset().prefetch_related(
+        return super().get_queryset().filter(is_active=True).prefetch_related(
             'related_skills', 'course_set__school', 'skills__profile__user'
         ).order_by(
             '-views')
@@ -85,3 +89,22 @@ class SkillDetail(DetailView):
         Skill.objects.filter(pk=obj.pk).update(views=F('views') + 1)
         return obj
 
+
+class SkillsListCreateAPIView(ListCreateAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Skill.objects.filter(is_active=True).select_related('user').prefetch_related('related_skills')
+    serializer_class = SkillsSerializer
+    filterset_fields = ['category', 'name']
+    search_fields = ['name', 'description']
+    ordering_fields = ['views', 'name']
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+class SkillRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    queryset = Skill.objects.select_related('user').prefetch_related('related_skills')
+    serializer_class = SkillsSerializer
+
+    def get_queryset(self):
+        return Skill.objects.select_related('user').prefetch_related('related_skills').filter(user=self.request.user)

@@ -5,10 +5,11 @@ from accounts import views
 app_name='accounts'
 
 urlpatterns = [
+    path('', views.AccountListCreateAPIView.as_view(), name='api-list-create'),
+    path('<int:pk>/', views.AccountRetrieveUpdateDestroyAPIView.as_view(), name='api-detail'),
     path('register/', views.RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(), name='logout'),
-    path('profile-create', views.ProfileCreateView.as_view(), name='profile-create'),
     path('profile/<slug:slug>/', views.ProfileDetails.as_view(), name='profile-detail'),
     path('profile-update/<int:pk>', views.ProfileUpdateView.as_view(), name='profile-update'),
     path('password-change/', PasswordChangeView.as_view(

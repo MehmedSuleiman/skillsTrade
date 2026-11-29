@@ -1,9 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.core.validators import MinLengthValidator
 from django.db import models
-from django.utils.text import slugify
 
-from common.models import TimeStampModel, SchoolSkill
+from common.models import TimeStampModel, SchoolSkill, build_slug
 from skills.models import Skill
 
 
@@ -70,7 +69,7 @@ class School(TimeStampModel):
         null=True,
     )
 
-    is_verified = models.BooleanField(default=True)  #TODO : when learn how to manage roles, default must be false
+    is_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
 
     founded_year = models.PositiveIntegerField(
@@ -93,14 +92,15 @@ class School(TimeStampModel):
 
 
     def __str__(self) -> str:
-        return self.name
+        return self.name or self.user.username
 
     def __repr__(self) -> str:
-        return self.name
+        return self.name or self.user.username
 
 
     def save(self, *args, **kwargs) -> None:
-        self.slug = slugify(f"{self.user.username}-{self.pk}")
+        if not self.slug:
+            self.slug = build_slug(self.name or self.user.username)
         super().save(*args, **kwargs)
 
 class Course(TimeStampModel):
@@ -149,5 +149,6 @@ class Course(TimeStampModel):
         return self.title
 
     def save(self, *args, **kwargs) -> None:
-        self.slug = slugify(f"{self.title}-{self.pk}")
+        if not self.slug:
+            self.slug = build_slug(self.title)
         super().save(*args, **kwargs)

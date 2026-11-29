@@ -4,10 +4,10 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.mail import send_mail
 from django.core.validators import MinLengthValidator, MinValueValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
-from django.utils.text import slugify
 
-from common.models import TimeStampModel
+from common.models import TimeStampModel, build_slug
 
 
 """
@@ -54,6 +54,11 @@ class AppUser(AbstractBaseUser, PermissionsMixin):
     )
 
     objects = UserManager()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(Lower('email'), name='accounts_appuser_email_ci_uniq'),
+        ]
 
     def clean(self):
         super().clean()
@@ -130,7 +135,8 @@ class Profile(TimeStampModel):
 
 
     def save(self, *args, **kwargs) -> None:
-        self.slug = slugify(f"{self.user.username}-{self.pk}")
+        if not self.slug:
+            self.slug = build_slug(self.user.username)
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
