@@ -1,5 +1,5 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.paginator import Paginator
 from django.db.models import Q, F
 from django.http import HttpRequest, HttpResponse
@@ -7,7 +7,7 @@ from django.shortcuts import render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, UpdateView, DeleteView, DetailView
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, DjangoModelPermissions
 
 from .serializers import SkillsSerializer
 
@@ -43,10 +43,11 @@ def skills_type_view(request : HttpRequest, skills_type) -> HttpResponse:
     }
     return render(request, 'skills/skill_type.html', context)
 
-class SkillCreate(LoginRequiredMixin, CreateView):
+class SkillCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Skill
     form_class = CreateSkillForm
     template_name = 'skills/create_skill.html'
+    permission_required = 'skills.add_skill'
     def form_valid(self, form):
         messages.success(self.request, "Skill successfully created")
         form.instance.user = self.request.user
@@ -56,20 +57,22 @@ class SkillCreate(LoginRequiredMixin, CreateView):
         return reverse('skills:detail', kwargs={'slug': self.object.slug})
 
 
-class SkillUpdate(LoginRequiredMixin, UpdateView):
+class SkillUpdate(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Skill
     form_class = EditSkillForm
     template_name = 'skills/update_skill.html'
     success_url = reverse_lazy('common:home')
+    permission_required = 'skills.change_skill'
 
     def get_queryset(self):
         return super().get_queryset().filter(user=self.request.user)
 
 
-class SkillDelete(LoginRequiredMixin, DeleteView):
+class SkillDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Skill
     template_name = 'skills/delete_skill.html'
     success_url = reverse_lazy('common:home')
+    permission_required = 'skills.delete_skill'
 
     def get_queryset(self):
         return super().get_queryset().filter(user=self.request.user)

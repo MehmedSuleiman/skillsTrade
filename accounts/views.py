@@ -1,6 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.contrib.auth.mixins import UserPassesTestMixin
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import UserPassesTestMixin, LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, UpdateView, DetailView
@@ -14,11 +13,13 @@ from accounts.serializers import AccountRegistrationSerializer, AccountSerialize
 
 UserModel = get_user_model()
 
-class ProfileUpdateView(LoginRequiredMixin, UpdateView):
+
+class ProfileUpdateView(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Profile
     template_name = 'accounts/profile_update.html'
     form_class = ProfileUpdateForm
     success_url = reverse_lazy('common:home')
+    permission_required = 'accounts.change_profile'
 
     def get_queryset(self):
         return super().get_queryset().filter(user=self.request.user)

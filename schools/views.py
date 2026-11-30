@@ -1,4 +1,4 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.paginator import Paginator
 from django.db.models import Q, F
 from django.http import HttpRequest, HttpResponse
@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, CreateView, UpdateView, DeleteView, ListView, FormView
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, DjangoModelPermissions
 from .serializers import SchoolSerializer, CourseSerializer
 
 from common.forms import SearchForm
@@ -50,10 +50,11 @@ class SchoolDetailView(DetailView):
         School.objects.filter(pk=obj.pk).update(views=F('views') + 1)
         return obj
 
-class SchoolUpdate(LoginRequiredMixin, UpdateView):
+class SchoolUpdate(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = School
     form_class = SchoolUpdateForm
     template_name = 'schools/school_edit.html'
+    permission_required = 'schools.change_school'
 
     def get_success_url(self):
         return reverse('schools:detail', kwargs={'slug': self.object.slug})
@@ -62,10 +63,11 @@ class SchoolUpdate(LoginRequiredMixin, UpdateView):
         return super().get_queryset().filter(user=self.request.user)
 
 
-class SchoolDelete(LoginRequiredMixin, DeleteView):
+class SchoolDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = School
     template_name = 'schools/confirm_delete.html'
     success_url = reverse_lazy('schools:schools_home')
+    permission_required = 'schools.delete_school'
 
     def get_queryset(self):
         return super().get_queryset().filter(user=self.request.user)
@@ -106,10 +108,11 @@ class CourseDetailView(DetailView):
         Course.objects.filter(pk=obj.pk).update(views=F('views') + 1)
         return obj
 
-class CourseCreate(LoginRequiredMixin, CreateView):
+class CourseCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Course
     form_class = CourseCreatingForm
     template_name = 'schools/courses/course_create.html'
+    permission_required = 'schools.add_course'
 
     def get_school(self):
         return get_object_or_404(School, slug=self.kwargs['school_slug'], user=self.request.user)
@@ -137,10 +140,11 @@ class CourseCreate(LoginRequiredMixin, CreateView):
         return reverse('schools:course_detail', kwargs={'slug': self.object.slug})
 
 
-class CourseUpdate(LoginRequiredMixin, UpdateView):
+class CourseUpdate(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Course
     form_class = CourseUpdateForm
     template_name = 'schools/courses/course_edit.html'
+    permission_required = 'schools.change_course'
 
     def get_queryset(self):
         return super().get_queryset().filter(school__user=self.request.user).select_related('school')
@@ -161,9 +165,10 @@ class CourseUpdate(LoginRequiredMixin, UpdateView):
         return reverse('schools:course_detail', kwargs={'slug': self.object.slug})
 
 
-class CourseDelete(LoginRequiredMixin, DeleteView):
+class CourseDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Course
     template_name = 'schools/courses/course_confirm_delete.html'
+    permission_required = 'schools.delete_course'
 
     def get_queryset(self):
         return super().get_queryset().filter(school__user=self.request.user).select_related('school')

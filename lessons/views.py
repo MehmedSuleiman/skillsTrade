@@ -1,11 +1,11 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db.models import Q, F
 from django.urls import reverse, reverse_lazy
 from django.views.generic import ListView, FormView, CreateView, DetailView, UpdateView, DeleteView
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, DjangoModelPermissions
 
 from common.forms import SearchForm
 from .models import Lesson
@@ -49,10 +49,11 @@ class LessonDetail(DetailView):
         Lesson.objects.filter(pk=obj.pk).update(views=F('views') + 1)
         return obj
 
-class LessonCreate(LoginRequiredMixin, CreateView):
+class LessonCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     model = Lesson
     form_class = LessonCreateForm
     template_name = 'lessons/lesson_create.html'
+    permission_required = 'lessons.add_lesson'
     def form_valid(self, form):
         form.instance.profile = self.request.user.profile
         response = super().form_valid(form)
@@ -62,10 +63,11 @@ class LessonCreate(LoginRequiredMixin, CreateView):
     def get_success_url(self):
         return reverse('accounts:profile-detail', kwargs={'slug': self.object.profile.slug})
 
-class LessonUpdate(LoginRequiredMixin, UpdateView):
+class LessonUpdate(LoginRequiredMixin, PermissionRequiredMixin, UpdateView):
     model = Lesson
     form_class = LessonUpdateForm
     template_name = 'lessons/update_lesson.html'
+    permission_required = 'lessons.change_lesson'
     def get_queryset(self):
         return super().get_queryset().filter(profile__user=self.request.user)
 
@@ -73,10 +75,11 @@ class LessonUpdate(LoginRequiredMixin, UpdateView):
         return reverse('lessons:detail', kwargs={'slug': self.object.slug})
 
 
-class LessonDelete(LoginRequiredMixin, DeleteView):
+class LessonDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     model = Lesson
     template_name = 'lessons/delete_lesson.html'
     success_url = reverse_lazy('common:home')
+    permission_required = 'lessons.delete_lesson'
 
     def get_queryset(self):
         return super().get_queryset().filter(profile__user=self.request.user)
