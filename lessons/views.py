@@ -86,7 +86,7 @@ class LessonDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
 
 
 class LessonListCreateAPIView(ListCreateAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Lesson.objects.select_related('profile__user').prefetch_related('skills')
     serializer_class = LessonSerializer
     filterset_fields = ['title', 'duration_weeks']
@@ -101,7 +101,7 @@ class LessonListCreateAPIView(ListCreateAPIView):
 
 
 class LessonRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Lesson.objects.select_related('profile__user').prefetch_related('skills')
     serializer_class = LessonSerializer
 

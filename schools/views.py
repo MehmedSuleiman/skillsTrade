@@ -185,7 +185,7 @@ class SchoolListCreateAPIView(ListAPIView):
     ordering_fields = ['views', 'name']
 
 class SchoolRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = School.objects.select_related('user').prefetch_related('skills')
     serializer_class = SchoolSerializer
 
@@ -194,7 +194,7 @@ class SchoolRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
 
 
 class CourseListCreateAPIView(ListCreateAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Course.objects.select_related('school').prefetch_related('skills')
     serializer_class = CourseSerializer
     filterset_fields = ['title', 'school']
@@ -206,7 +206,7 @@ class CourseListCreateAPIView(ListCreateAPIView):
         serializer.save(school=school)
 
 class CourseRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Course.objects.select_related('school').prefetch_related('skills')
     serializer_class = CourseSerializer
 

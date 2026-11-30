@@ -94,7 +94,7 @@ class SkillDetail(DetailView):
 
 
 class SkillsListCreateAPIView(ListCreateAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Skill.objects.filter(is_active=True).select_related('user').prefetch_related('related_skills')
     serializer_class = SkillsSerializer
     filterset_fields = ['category', 'name']
@@ -105,7 +105,7 @@ class SkillsListCreateAPIView(ListCreateAPIView):
         serializer.save(user=self.request.user)
 
 class SkillRetrieveUpdateDestroyAPIView(RetrieveUpdateDestroyAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
     queryset = Skill.objects.select_related('user').prefetch_related('related_skills')
     serializer_class = SkillsSerializer
 

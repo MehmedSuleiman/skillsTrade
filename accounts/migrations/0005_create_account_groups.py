@@ -1,7 +1,7 @@
 from django.db import migrations
 
 
-GROUP_NAMES = ("Learners", "Skill Providers")
+GROUP_NAMES = ( "Skill Providers")
 
 
 def create_account_groups(apps, schema_editor):
@@ -18,7 +18,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Keep these groups if this migration is reversed; admins may have
-        # customized them or assigned users to them after creation.
         migrations.RunPython(create_account_groups, migrations.RunPython.noop),
     ]
