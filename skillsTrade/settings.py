@@ -160,7 +160,7 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
     {
-        'NAME': 'accounts.password_validation.PracticalPasswordValidator',
+        'NAME': 'accounts.password_validation.CustomPasswordValidator',
     }
 ]
 
@@ -205,8 +205,7 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
-COMPANY_EMAIL = os.getenv('COMPANY_EMAIL')
-DEFAULT_FROM_EMAIL = COMPANY_EMAIL
+DEFAULT_FROM_EMAIL = os.getenv('COMPANY_EMAIL')
 
 
 

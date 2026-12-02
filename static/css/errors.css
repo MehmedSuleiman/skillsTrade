@@ -1,0 +1,164 @@
+.server-error-page {
+    --error-ink: #172554;
+    --error-muted: #64748b;
+    --error-accent: #4f46e5;
+    display: grid;
+    min-height: min(720px, 78vh);
+    place-items: center;
+    padding: 3rem 1.25rem;
+    background:
+        radial-gradient(ellipse at 18% 18%, rgb(99 102 241 / 9%), transparent 34rem),
+        radial-gradient(ellipse at 88% 82%, rgb(14 165 233 / 8%), transparent 30rem),
+        #f8fafc;
+}
+
+.server-error-card {
+    display: grid;
+    width: min(100%, 980px);
+    overflow: hidden;
+    grid-template-columns: minmax(270px, .82fr) 1.18fr;
+    border: 1px solid #e2e8f0;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 28px 80px rgb(30 41 59 / 12%);
+}
+
+.server-error-art {
+    position: relative;
+    display: flex;
+    min-height: 390px;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #312e81, #4338ca 58%, #2563eb);
+    color: #fff;
+}
+
+.server-error-art::before,
+.server-error-art::after {
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border: 1px solid rgb(255 255 255 / 13%);
+    border-radius: 50%;
+    content: "";
+}
+
+.server-error-art::before { transform: translate(-52px, 88px); }
+.server-error-art::after { width: 370px; height: 370px; transform: translate(92px, -100px); }
+
+.server-error-kicker,
+.server-error-art > p,
+.server-error-number,
+.server-error-orbit { z-index: 1; }
+
+.server-error-kicker {
+    color: #c7d2fe;
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .19em;
+}
+
+.server-error-kicker span { padding: 0 .35rem; color: #93c5fd; }
+
+.server-error-number {
+    margin: .25rem 0 -.22rem;
+    font-size: clamp(6.6rem, 15vw, 9.5rem);
+    font-weight: 850;
+    letter-spacing: -.09em;
+    line-height: 1;
+    text-shadow: 0 12px 32px rgb(15 23 42 / 25%);
+}
+
+.server-error-art > p {
+    margin: 0;
+    color: #dbeafe;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .25em;
+}
+
+.server-error-orbit {
+    position: absolute;
+    top: 24%;
+    right: 14%;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: 50%;
+}
+
+.server-error-orbit span,
+.server-error-orbit i {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    background: #bfdbfe;
+    content: "";
+}
+
+.server-error-orbit span { top: 10px; left: 10px; width: 6px; height: 6px; }
+.server-error-orbit i { right: 6px; bottom: 5px; width: 4px; height: 4px; background: #c4b5fd; }
+
+.server-error-copy { align-self: center; padding: clamp(2rem, 5vw, 4.5rem); }
+
+.server-error-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--error-accent);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.server-error-label span { width: 8px; height: 8px; border-radius: 50%; background: #818cf8; box-shadow: 0 0 0 4px #eef2ff; }
+
+.server-error-copy h1 {
+    max-width: 13ch;
+    margin: 1rem 0 .9rem;
+    color: var(--error-ink);
+    font-size: clamp(2rem, 4vw, 3.15rem);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: 1.08;
+}
+
+.server-error-description { max-width: 45ch; margin: 0; color: var(--error-muted); font-size: 1rem; line-height: 1.75; }
+.server-error-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 2rem; }
+
+.server-error-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: .65rem;
+    padding: 0 1.1rem;
+    border-radius: 12px;
+    background: var(--error-accent);
+    box-shadow: 0 8px 18px rgb(79 70 229 / 22%);
+    color: #fff;
+    font-size: .9rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.server-error-button:hover { transform: translateY(-2px); background: #4338ca; box-shadow: 0 12px 24px rgb(79 70 229 / 28%); }
+.server-error-button svg { width: 19px; height: 19px; }
+.server-error-link { color: #3730a3; font-size: .9rem; font-weight: 750; text-decoration: none; }
+.server-error-link:hover { color: #1e1b4b; }
+.server-error-note { margin: 1.5rem 0 0; color: #94a3b8; font-size: .8rem; }
+
+@media (max-width: 700px) {
+    .server-error-page { min-height: auto; padding: 2rem 1rem; }
+    .server-error-card { grid-template-columns: 1fr; border-radius: 22px; }
+    .server-error-art { min-height: 235px; }
+    .server-error-number { font-size: 6.4rem; }
+    .server-error-copy { padding: 2rem 1.5rem 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .server-error-button { transition: none; }
+}

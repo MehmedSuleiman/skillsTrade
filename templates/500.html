@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Something Went Wrong | SkillsTrade{% endblock %}
+
+{% block content %}
+<section class="server-error-page" aria-labelledby="server-error-title">
+    <div class="server-error-card">
+        <div class="server-error-art" aria-hidden="true">
+            <span class="server-error-kicker">SKILLSTRADE <span>/</span> SYSTEM NOTICE</span>
+            <span class="server-error-number">500</span>
+            <div class="server-error-orbit"><span></span><i></i></div>
+            <p>WE HIT A SNAG</p>
+        </div>
+
+        <div class="server-error-copy">
+            <span class="server-error-label"><span></span> Temporary server issue</span>
+            <h1 id="server-error-title">We’re getting things back on track.</h1>
+            <p class="server-error-description">
+                Something unexpected interrupted this page. Your account and saved work are safe. Please try again in a moment, or head back to exploring.
+            </p>
+
+            <div class="server-error-actions">
+                <a class="server-error-button" href="{% url 'common:home' %}">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m3 9 7-6 7 6v7a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1V9Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Go to homepage
+                </a>
+                <a class="server-error-link" href="{% url 'schools:course_list' %}">Explore courses <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <p class="server-error-note">If the problem continues, please try again shortly.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

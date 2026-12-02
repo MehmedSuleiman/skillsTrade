@@ -52,6 +52,16 @@ SkillsTrade is a Django website and REST API for sharing skills and lessons and 
 
    Open <http://127.0.0.1:8000/>. The admin site is at <http://127.0.0.1:8000/admin/>.
 
+## Tests
+
+Run the automated test suite from the project root after starting PostgreSQL and configuring the test database credentials in `.env`:
+
+```bash
+python manage.py test tests
+```
+
+Tests live under the project-level `tests/` directory, grouped by app (`accounts/`, `common/`, `lessons/`, `schools/`, and `skills/`). Modules are organized by type: `test_models.py`, `test_forms.py`, `test_views.py`, and `test_api.py` for the apps with API endpoints.
+
 ### Celery worker
 
 Run the worker in a second terminal from the project root. On Windows, use the virtual environment executable and the `solo` pool:
@@ -119,6 +129,7 @@ List endpoints use page-number pagination. Search, ordering, and filtering are a
 - `templates/` - Django templates
 - `static/` - static assets
 - `skillsTrade/` - project settings, URL configuration, and Celery app
+- `tests/` - automated tests grouped by app and test type
 
 ## License
 
