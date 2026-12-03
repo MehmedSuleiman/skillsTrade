@@ -1,3 +1,4 @@
+from cloudinary.models import CloudinaryField
 from django.contrib.auth import get_user_model
 from django.core.validators import MinLengthValidator
 from django.db import models
@@ -30,8 +31,8 @@ class School(TimeStampModel):
         validators=[MinLengthValidator(20)],
     )
 
-    logo = models.ImageField(
-        upload_to='schools/logos/',
+    logo = CloudinaryField(
+        'image',
         blank=True,
         null=True,
     )
@@ -120,8 +121,10 @@ class Course(TimeStampModel):
     )
     url = models.URLField()
 
-    logo = models.ImageField(
-        upload_to='courses/logos/%Y/%m/%d/',
+    logo = CloudinaryField(
+        'image',
+        blank=True,
+        null=True,
     )
 
     duration_weeks = models.PositiveIntegerField()

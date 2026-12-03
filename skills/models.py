@@ -1,3 +1,4 @@
+from cloudinary.models import CloudinaryField
 from django.conf import settings
 from django.core.validators import MinLengthValidator
 from django.db import models
@@ -41,8 +42,8 @@ class Skill(TimeStampModel):
         default = True,
     )
 
-    badge = models.ImageField(
-        upload_to = 'skills/skill_badges/%Y/%m/%d/',
+    badge = CloudinaryField(
+        'image',
         blank = True,
         null = True,
     )

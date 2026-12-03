@@ -1,3 +1,4 @@
+from cloudinary.models import CloudinaryField
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.models import PermissionsMixin, UserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
@@ -112,8 +113,8 @@ class Profile(TimeStampModel):
         null=True,
     )
 
-    profile_pic = models.ImageField(
-        upload_to="profiles/profile_pic/%Y/%m/%d/",
+    profile_pic = CloudinaryField(
+        'image',
         blank=True,
         null=True,
     )

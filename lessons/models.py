@@ -1,3 +1,4 @@
+from cloudinary.models import CloudinaryField
 from django.core.validators import MinLengthValidator
 from django.db import models
 
@@ -32,8 +33,8 @@ class Lesson(TimeStampModel):
 
     email = models.EmailField()
 
-    logo = models.ImageField(
-        upload_to='lessons/logos/%Y/%m/%d/',
+    logo = CloudinaryField(
+        'image',
         blank=True,
         null=True,
     )
