@@ -20,7 +20,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
-            cd /path/to/your/project
+            cd /home/ubuntu/skillsTrade
             git pull origin main
 
             cat << 'EOF' > .env
@@ -28,6 +28,8 @@ jobs:
             SECRET_KEY=${{ secrets.SECRET_KEY }}
             DEBUG=${{ secrets.DEBUG }}
             ALLOWED_HOSTS=${{ secrets.ALLOWED_HOSTS }}
+            CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://16.171.98.54
+
             
             # DB credentials
             DB_NAME=${{ secrets.DB_NAME }}
