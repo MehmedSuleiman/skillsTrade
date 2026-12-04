@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   deploy:
@@ -13,6 +14,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Validate deployment secrets
+        env:
+          CLOUD_NAME: ${{ secrets.CLOUD_NAME }}
+          CLOUD_API_KEY: ${{ secrets.CLOUD_API_KEY }}
+          CLOUD_API_SECRET: ${{ secrets.CLOUD_API_SECRET }}
+          DEBUG: ${{ secrets.DEBUG }}
+        run: |
+          test -n "$CLOUD_NAME" || { echo "CLOUD_NAME secret is missing"; exit 1; }
+          test -n "$CLOUD_API_KEY" || { echo "CLOUD_API_KEY secret is missing"; exit 1; }
+          test -n "$CLOUD_API_SECRET" || { echo "CLOUD_API_SECRET secret is missing"; exit 1; }
+          test "$DEBUG" != "True" || { echo "DEBUG must be False in production"; exit 1; }
+
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.1.0
         with:
@@ -20,6 +33,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           script: |
+            set -e
             cd /home/ubuntu/skillsTrade
             git pull origin main
 
@@ -42,9 +56,9 @@ jobs:
             CELERY_RESULT_BACKEND=${{ secrets.CELERY_RESULT_BACKEND }}
             
             #CLOUDINARY
-            CLOUDINARY_NAME=${{ secrets.CLOUD_NAME }}
-            CLOUDINARY_API_KEY=${{ secrets.CLOUD_API_KEY }}
-            CLOUDINARY_API_SECRET=${{ secrets.CLOUD_API_SECRET }}
+            CLOUD_NAME=${{ secrets.CLOUD_NAME }}
+            CLOUD_API_KEY=${{ secrets.CLOUD_API_KEY }}
+            CLOUD_API_SECRET=${{ secrets.CLOUD_API_SECRET }}
             
             # EMAIL
             EMAIL_HOST_USER=${{ secrets.EMAIL_HOST_USER }}
@@ -52,6 +66,8 @@ jobs:
             COMPANY_EMAIL=${{ secrets.COMPANY_EMAIL }}
             EOF
 
+            docker compose version
+            docker compose config --quiet
             docker compose up -d --build --remove-orphans
             docker compose exec -T web python manage.py migrate --noinput
             docker compose exec -T web python manage.py collectstatic --noinput
