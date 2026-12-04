@@ -67,5 +67,6 @@ jobs:
             docker compose version
             docker compose config --quiet
             docker compose up -d --build --remove-orphans
+            docker compose up -d --force-recreate nginx
             docker compose exec -T web python manage.py migrate --noinput
             docker compose exec -T web python manage.py collectstatic --noinput
