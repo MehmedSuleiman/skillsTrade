@@ -4,7 +4,7 @@ SkillsTrade is a Django website and REST API for sharing skills and lessons and 
 
 ## Deployed site
 
-**Live URL:** _Add the deployed website URL here._
+**Live URL:** http://13.49.93.186/
 
 ## Features
 
