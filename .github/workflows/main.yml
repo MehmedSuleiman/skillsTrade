@@ -28,7 +28,7 @@ jobs:
             SECRET_KEY=${{ secrets.SECRET_KEY }}
             DEBUG=${{ secrets.DEBUG }}
             ALLOWED_HOSTS=${{ secrets.ALLOWED_HOSTS }}
-            CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000,http://16.171.98.54
+            CSRF_TRUSTED_ORIGINS=${{ secrets.CSRF_TRUSTED_ORIGINS }}
 
             
             # DB credentials
@@ -53,3 +53,5 @@ jobs:
             EOF
 
             docker compose up -d --build --remove-orphans
+            docker compose exec -T web python manage.py migrate --noinput
+            docker compose exec -T web python manage.py collectstatic --noinput
