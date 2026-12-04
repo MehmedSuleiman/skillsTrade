@@ -1,6 +1,8 @@
 version: "3.9"
 services:
   web:
+    env_file:
+      - .env
     build: .
     container_name: skillsTrade_web
     restart: always
