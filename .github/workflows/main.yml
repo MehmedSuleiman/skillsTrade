@@ -11,9 +11,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
       - name: Validate deployment secrets
         env:
           CLOUD_NAME: ${{ secrets.CLOUD_NAME }}
@@ -43,23 +40,16 @@ jobs:
             DEBUG=${{ secrets.DEBUG }}
             ALLOWED_HOSTS=${{ secrets.ALLOWED_HOSTS }}
             CSRF_TRUSTED_ORIGINS=${{ secrets.CSRF_TRUSTED_ORIGINS }}
-
-            # DB credentials
             DB_NAME=${{ secrets.DB_NAME }}
             DB_USER=${{ secrets.DB_USER }}
             DB_PASS=${{ secrets.DB_PASS }}
-            DB_HOST=${{ secrets.DB_HOST }}
-            DB_PORT=${{ secrets.DB_PORT }}
-
-            CELERY_BROKER_URL=${{ secrets.CELERY_BROKER_URL }}
-            CELERY_RESULT_BACKEND=${{ secrets.CELERY_RESULT_BACKEND }}
-
-            # CLOUDINARY
+            DB_HOST=db
+            DB_PORT=5432
+            CELERY_BROKER_URL=redis://redis:6379/0
+            CELERY_RESULT_BACKEND=redis://redis:6379/1
             CLOUD_NAME=${{ secrets.CLOUD_NAME }}
             CLOUD_API_KEY=${{ secrets.CLOUD_API_KEY }}
             CLOUD_API_SECRET=${{ secrets.CLOUD_API_SECRET }}
-
-            # EMAIL
             EMAIL_HOST_USER=${{ secrets.EMAIL_HOST_USER }}
             EMAIL_HOST_PASSWORD=${{ secrets.EMAIL_HOST_PASSWORD }}
             COMPANY_EMAIL=${{ secrets.COMPANY_EMAIL }}

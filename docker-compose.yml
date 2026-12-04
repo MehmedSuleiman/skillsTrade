@@ -2,16 +2,18 @@ services:
   web:
     env_file:
       - .env
+    image: skillstrade-app:latest
     build: .
     container_name: skillsTrade_web
     restart: always
     command: gunicorn skillsTrade.wsgi:application --bind 0.0.0.0:8000
     volumes:
-      - .:/app
       - static_volume:/app/staticfiles
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       DEBUG: ${DEBUG:-False}
       SECRET_KEY: ${SECRET_KEY}
@@ -41,6 +43,12 @@ services:
       POSTGRES_PASSWORD: ${DB_PASS}
     volumes:
       - postgres_data:/var/lib/postgresql/data/
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
@@ -48,17 +56,22 @@ services:
     restart: always
     volumes:
       - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   celery:
-    build: .
+    image: skillstrade-app:latest
     container_name: skillsTrade_celery
     restart: always
     command: celery -A skillsTrade worker --loglevel=INFO
-    volumes:
-      - .:/app
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       SECRET_KEY: ${SECRET_KEY}
       DEBUG: ${DEBUG:-False}
