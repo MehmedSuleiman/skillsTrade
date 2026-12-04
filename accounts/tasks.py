@@ -27,7 +27,7 @@ def send_welcome_email(user_id):
     message = EmailMessage(
         subject=subject,
         body=html_body,
-        from_email=settings.COMPANY_EMAIL,
+        from_email=settings.DEFAULT_FROM_EMAIL,
         to=[user.email],
     )
     message.content_subtype = "html"

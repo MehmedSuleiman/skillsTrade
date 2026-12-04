@@ -2,6 +2,10 @@
 
 SkillsTrade is a Django website and REST API for sharing skills and lessons and finding schools and courses. Regular accounts have a profile; school accounts have a school record. Users can browse public listings and manage their own content.
 
+## Deployed site
+
+**Live URL:** _Add the deployed website URL here._
+
 ## Features
 
 - Browse and search skills, lessons, schools, and courses.
@@ -113,6 +117,7 @@ Obtain a token with `POST /api/token/` using your username and password. Refresh
 | `GET`, `PUT`, `PATCH`, `DELETE /lessons/<id>/` | Read or manage a lesson | Authenticated; own lesson only |
 | `POST /api/token/` | Obtain a JWT pair | Public |
 | `POST /api/token/refresh/` | Refresh an access token | Public with a refresh token |
+| `POST /api/token/blacklist/` | Blacklist a refresh token to log out of the API | Public with a refresh token |
 | `GET /api/schema/` | OpenAPI schema | Public |
 | `GET /api/schema/swagger-ui/` | Swagger UI | Public |
 | `GET /api/schema/redoc/` | ReDoc | Public |
