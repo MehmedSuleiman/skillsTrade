@@ -70,7 +70,7 @@ class School(TimeStampModel):
         null=True,
     )
 
-    is_verified = models.BooleanField(default=False)
+    is_verified = models.BooleanField(default=True)
     is_active = models.BooleanField(default=True)
 
     founded_year = models.PositiveIntegerField(

@@ -1,7 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.core.paginator import Paginator
 from django.db.models import Q, F
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse, reverse_lazy
 from django.views.generic import DetailView, CreateView, UpdateView, DeleteView, ListView, FormView
@@ -13,6 +14,7 @@ from common.forms import SearchForm
 from schools.forms import SchoolUpdateForm, CourseCreatingForm, CourseUpdateForm
 from schools.models import School, Course
 
+UserModel = get_user_model()
 
 def schools_home_view(request : HttpRequest) -> HttpResponse:
     schools = School.objects.all().prefetch_related('skills').order_by('-views')
@@ -71,6 +73,13 @@ class SchoolDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
 
     def get_queryset(self):
         return super().get_queryset().filter(user=self.request.user)
+
+    def form_valid(self, form):
+        success_url = self.get_success_url()
+        user = UserModel.objects.get(pk = self.request.user.pk)
+        self.object.delete()
+        user.delete()
+        return HttpResponseRedirect(success_url)
 
 class CourseListView(ListView, FormView):
     model = Course
